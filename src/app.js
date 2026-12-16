@@ -383,7 +383,7 @@
     dragEls.forEach(el => (s.wlocked ? el.removeAttribute('data-tauri-drag-region') : el.setAttribute('data-tauri-drag-region', '')));
     if (!win) return;
     if (s.widget) {
-      win.show().catch(() => {});
+      win.show().then(clip).catch(() => {});
       win.setAlwaysOnBottom(true).catch(() => {});
     } else {
       win.hide().then(() => invoke?.('quit_if_hidden')).catch(() => {});

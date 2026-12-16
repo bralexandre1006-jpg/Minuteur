@@ -54,6 +54,7 @@ fn show_main_window(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.show();
+        apply_round(&w);
         let _ = w.set_focus();
     }
 }
@@ -89,13 +90,16 @@ fn style_window(w: &tauri::WebviewWindow) {
 #[cfg(not(windows))]
 fn style_window(_: &tauri::WebviewWindow) {}
 
+struct Radii(std::sync::Mutex<std::collections::HashMap<String, f64>>);
+
 // Clip the window to a rounded rectangle: works even where window transparency is not honoured.
-#[tauri::command]
-fn round(window: tauri::WebviewWindow, radius: f64) {
+fn apply_round(w: &tauri::WebviewWindow) {
     #[cfg(windows)]
     {
         use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
-        let (Ok(hwnd), Ok(size), Ok(scale)) = (window.hwnd(), window.inner_size(), window.scale_factor()) else { return };
+        let radius = w.state::<Radii>().0.lock().ok().and_then(|m| m.get(w.label()).copied())
+            .unwrap_or(if w.label() == "widget" { 40.0 } else { 38.0 });
+        let (Ok(hwnd), Ok(size), Ok(scale)) = (w.hwnd(), w.inner_size(), w.scale_factor()) else { return };
         let d = (radius * scale * 2.0).round() as i32;
         unsafe {
             let rgn = CreateRoundRectRgn(0, 0, size.width as i32 + 1, size.height as i32 + 1, d, d);
@@ -103,7 +107,15 @@ fn round(window: tauri::WebviewWindow, radius: f64) {
         }
     }
     #[cfg(not(windows))]
-    let _ = (window, radius);
+    let _ = w;
+}
+
+#[tauri::command]
+fn round(window: tauri::WebviewWindow, radii: State<Radii>, radius: f64) {
+    if let Ok(mut m) = radii.0.lock() {
+        m.insert(window.label().to_string(), radius);
+    }
+    apply_round(&window);
 }
 
 fn main() {
@@ -120,17 +132,26 @@ fn main() {
         ))
         .plugin(tauri_plugin_notification::init())
         .manage(Generation(Arc::new(AtomicU64::new(0))))
+        .manage(Radii(Default::default()))
         .invoke_handler(tauri::generate_handler![arm, disarm, show_main, main_visible, quit_if_hidden, round])
         .setup(|app| {
             let widget_only = std::env::args().any(|a| a == "--widget");
             for label in ["main", "widget"] {
                 if let Some(w) = app.get_webview_window(label) {
                     style_window(&w);
+                    apply_round(&w);
+                    let w2 = w.clone();
+                    w.on_window_event(move |e| {
+                        if matches!(e, tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. }) {
+                            apply_round(&w2);
+                        }
+                    });
                 }
             }
             if let Some(main) = app.get_webview_window("main") {
                 if !widget_only {
                     let _ = main.show();
+                    apply_round(&main);
                 }
                 let handle = app.handle().clone();
                 let main2 = main.clone();
