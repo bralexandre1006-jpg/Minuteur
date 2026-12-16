@@ -20,7 +20,6 @@
   --fg: #f4f4f5;
   --fg2: rgba(244, 244, 245, .55);
   --fg3: rgba(244, 244, 245, .28);
-  --dot: rgba(255, 255, 255, .085);
   --red: #e5141b;
   --red-hi: #ff4646;
 }
@@ -60,19 +59,18 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
   display: flex;
   gap: 26px;
   padding: 28px;
+  border-radius: 30px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 1px 0 rgba(255, 255, 255, .08);
   background:
     radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, .035), transparent 60%),
     var(--slab);
 }
 
 .dots {
-  background-color: var(--well);
-  background-image: radial-gradient(var(--dot) 1.1px, transparent 1.5px);
-  background-size: 12px 12px;
-  background-position: 6px 6px;
+  background: linear-gradient(180deg, #070708, #0f0f11);
   box-shadow:
-    inset 0 3px 12px rgba(0, 0, 0, .85),
-    inset 0 -1px 0 rgba(255, 255, 255, .035);
+    inset 0 4px 14px rgba(0, 0, 0, .9),
+    inset 0 -1px 0 rgba(255, 255, 255, .05);
 }
 
 /* ---------- screen ---------- */

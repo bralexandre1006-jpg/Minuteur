@@ -325,4 +325,5 @@
   if (!invoke && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   render();
   loop();
+  invoke?.('round_window').catch(() => {});
 })();

@@ -44,11 +44,45 @@ fn disarm(generation: State<Generation>) {
     generation.0.fetch_add(1, SeqCst);
 }
 
+const CORNER_RADIUS: f64 = 30.0;
+
+// Clip the window to a rounded rectangle; works without a transparent webview.
+#[cfg(windows)]
+fn round_corners(w: &tauri::WebviewWindow) {
+    use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+    let (Ok(hwnd), Ok(size)) = (w.hwnd(), w.inner_size()) else { return };
+    let d = (CORNER_RADIUS * 2.0 * w.scale_factor().unwrap_or(1.0)).round() as i32;
+    unsafe {
+        let rgn = CreateRoundRectRgn(0, 0, size.width as i32 + 1, size.height as i32 + 1, d, d);
+        SetWindowRgn(hwnd.0 as _, rgn, 1);
+    }
+}
+
+#[cfg(not(windows))]
+fn round_corners(_: &tauri::WebviewWindow) {}
+
+#[tauri::command]
+fn round_window(window: tauri::WebviewWindow) {
+    round_corners(&window);
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .manage(Generation(Arc::new(AtomicU64::new(0))))
-        .invoke_handler(tauri::generate_handler![arm, disarm])
+        .invoke_handler(tauri::generate_handler![arm, disarm, round_window])
+        .setup(|app| {
+            if let Some(w) = app.get_webview_window("main") {
+                round_corners(&w);
+                let w2 = w.clone();
+                w.on_window_event(move |e| {
+                    if matches!(e, tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. }) {
+                        round_corners(&w2);
+                    }
+                });
+            }
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Minuteur");
 }
