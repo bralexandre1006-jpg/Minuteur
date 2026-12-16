@@ -172,13 +172,13 @@
       btnMain.innerHTML = s.status === 'running' ? ICON_PAUSE : s.status === 'done' ? ICON_OK : ICON_PLAY;
     }
     const rep = s.status === 'done';
-    if (btnReset.dataset.mode !== String(rep)) {
+    if (btnReset && btnReset.dataset.mode !== String(rep)) {
       btnReset.dataset.mode = String(rep);
       btnReset.innerHTML = rep ? ICON_REPEAT : ICON_CANCEL;
       btnReset.title = rep ? 'Répéter' : 'Annuler';
       btnReset.setAttribute('aria-label', btnReset.title);
     }
-    btnReset.disabled = s.status === 'idle';
+    if (btnReset) btnReset.disabled = s.status === 'idle';
     btnMain.disabled = s.status === 'idle' && s.setMs <= 0;
     document.querySelectorAll('#presets .chip').forEach(c => c.classList.toggle('on', +c.dataset.min * 60000 === s.setMs));
     $('btnPin')?.classList.toggle('on', s.pin);
@@ -239,7 +239,7 @@
 
   // ---------- shared controls ----------
   btnMain.addEventListener('click', () => ({ idle: start, running: pause, paused: resume, done: reset })[s.status]());
-  btnReset.addEventListener('click', () => (s.status === 'done' ? repeat() : reset()));
+  btnReset?.addEventListener('click', () => (s.status === 'done' ? repeat() : reset()));
 
   // ---------- main window only ----------
   if (!IS_WIDGET) {
@@ -257,6 +257,7 @@
       const c = e.target.closest('[data-add]');
       if (c) addTime(+c.dataset.add * 1000);
     });
+  }
 
     const adjust = (k, dir, big) => {
       if (s.status !== 'idle') return;
@@ -288,6 +289,8 @@
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => timeEl.addEventListener(t, stopHold));
     window.addEventListener('blur', stopHold);
+
+  if (!IS_WIDGET) {
 
     document.addEventListener('keydown', e => {
       if (e.target === label) {
@@ -353,6 +356,7 @@
         if (k === 'widget' && s.widget && !autostart) await setAutostart(true);
         save();
       }
+      applyWidget();
       render();
     });
 
@@ -372,10 +376,11 @@
 
   // ---------- desktop widget only ----------
   const dragEls = [...document.querySelectorAll('[data-tauri-drag-region]')];
+  const isLocked = () => s.wlocked && (IS_WIDGET || s.widget);
   function applyWidget() {
+    shell.classList.toggle('locked', isLocked());
     if (!IS_WIDGET) return;
     dragEls.forEach(el => (s.wlocked ? el.removeAttribute('data-tauri-drag-region') : el.setAttribute('data-tauri-drag-region', '')));
-    shell.classList.toggle('locked', s.wlocked);
     if (!win) return;
     if (s.widget) {
       win.show().catch(() => {});
@@ -384,7 +389,6 @@
       win.hide().then(() => invoke?.('quit_if_hidden')).catch(() => {});
     }
   }
-  on('btnOpen', 'click', () => invoke?.('show_main').catch(() => {}));
 
   // ---------- size ----------
   function applyScale(sc, persist) {
@@ -393,7 +397,7 @@
     if (win && T.dpi?.LogicalSize) win.setSize(new T.dpi.LogicalSize(Math.round(BASE[0] * s[SCALE_KEY]), Math.round(BASE[1] * s[SCALE_KEY]))).catch(() => {});
     if (persist) save();
   }
-  const canResize = () => !(IS_WIDGET && s.wlocked);
+  const canResize = () => !isLocked();
   const grip = $('grip');
   grip?.addEventListener('pointerdown', e => {
     if (!canResize() || e.button !== 0) return;
@@ -429,7 +433,7 @@
     Object.assign(s, load());
     s[SCALE_KEY] = prevScale;
     if (s.status !== 'done') stopAlarm();
-    if (IS_WIDGET && (wasWidget !== s.widget || wasLocked !== s.wlocked)) applyWidget();
+    if (wasWidget !== s.widget || wasLocked !== s.wlocked) applyWidget();
     render();
     loop();
   }
