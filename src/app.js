@@ -171,7 +171,7 @@
       btnMain.setAttribute('aria-label', mainTitle);
       btnMain.innerHTML = s.status === 'running' ? ICON_PAUSE : s.status === 'done' ? ICON_OK : ICON_PLAY;
     }
-    const rep = s.status === 'done';
+    const rep = !IS_WIDGET && s.status === 'done';
     if (btnReset && btnReset.dataset.mode !== String(rep)) {
       btnReset.dataset.mode = String(rep);
       btnReset.innerHTML = rep ? ICON_REPEAT : ICON_CANCEL;
@@ -239,7 +239,7 @@
 
   // ---------- shared controls ----------
   btnMain.addEventListener('click', () => ({ idle: start, running: pause, paused: resume, done: reset })[s.status]());
-  btnReset?.addEventListener('click', () => (s.status === 'done' ? repeat() : reset()));
+  btnReset?.addEventListener('click', () => (!IS_WIDGET && s.status === 'done' ? repeat() : reset()));
 
   // ---------- main window only ----------
   if (!IS_WIDGET) {
