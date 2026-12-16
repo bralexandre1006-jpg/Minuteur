@@ -10,8 +10,16 @@
   <main class="shell" id="shell" data-status="idle">
     <div class="disc" data-tauri-drag-region>
       <svg class="dial" viewBox="0 0 360 360" aria-hidden="true">
-        <circle class="track" cx="180" cy="180" r="163"/>
-        <circle class="prog" id="prog" cx="180" cy="180" r="163"/>
+        <defs>
+          <mask id="seg" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="360">
+            <circle cx="180" cy="180" r="163" fill="none" stroke="#fff" stroke-width="16" stroke-dasharray="3.2 5.33"/>
+          </mask>
+        </defs>
+        <g mask="url(#seg)">
+          <circle class="track" cx="180" cy="180" r="163"/>
+          <circle class="prog" id="prog" cx="180" cy="180" r="163"/>
+        </g>
+        <circle class="orbit" cx="180" cy="180" r="150"/>
         <g class="ticks" id="ticks"></g>
       </svg>
 
@@ -55,9 +63,9 @@
         </div>
 
         <div class="controls">
-          <button class="toon round" id="btnReset" title="Annuler" aria-label="Annuler"></button>
-          <button class="toon primary" id="btnMain">Démarrer</button>
-          <button class="toon round" id="btnSound" title="Son de l'alarme" aria-label="Son de l'alarme">
+          <button class="round" id="btnReset" title="Annuler" aria-label="Annuler"></button>
+          <button class="primary" id="btnMain">Démarrer</button>
+          <button class="round" id="btnSound" title="Son de l'alarme" aria-label="Son de l'alarme">
             <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
             <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
           </button>

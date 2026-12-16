@@ -206,12 +206,11 @@
   }
 
   // ---------- UI wiring ----------
-  $('ticks').innerHTML = '<circle class="rim" cx="180" cy="180" r="151"/>' + Array.from({ length: 60 }, (_, i) => {
-    const a = i * Math.PI / 30, major = i % 5 === 0;
-    const r1 = major ? 136 : 141, r2 = 146;
+  $('ticks').innerHTML = '<circle class="rim" cx="180" cy="180" r="138"/>' + Array.from({ length: 60 }, (_, i) => {
+    const a = i * Math.PI / 30, major = i % 15 === 0;
     const p = r => [180 + r * Math.sin(a), 180 - r * Math.cos(a)].map(v => v.toFixed(1));
-    const [x1, y1] = p(r1), [x2, y2] = p(r2);
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${major ? 3.5 : 1.6}" opacity="${major ? 1 : .45}"/>`;
+    const [x1, y1] = p(major ? 128 : 133), [x2, y2] = p(138);
+    return `<line class="${major ? 'major' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   }).join('');
 
   $('presets').innerHTML = PRESETS.map(min =>
