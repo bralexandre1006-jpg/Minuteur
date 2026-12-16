@@ -13,7 +13,7 @@
 }
 
 :root {
-  --slab: #0b0b0c;
+  --slab: #000;
   --well: #0d0d0e;
   --key-a: #2b2b2f;
   --key-b: #19191b;
@@ -30,7 +30,7 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: transparent;
+  background: #000;
 }
 
 body {
@@ -65,7 +65,7 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
 }
 
 .dots {
-  background: #070708;
+  background: #0b0b0c;
 }
 
 /* ---------- screen ---------- */
