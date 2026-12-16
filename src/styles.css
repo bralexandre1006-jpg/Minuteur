@@ -30,7 +30,7 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--slab);
+  background: transparent;
 }
 
 body {
@@ -59,6 +59,9 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
   display: flex;
   gap: 26px;
   padding: 28px;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 0 rgba(255, 255, 255, .06);
   background:
     radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, .035), transparent 60%),
     var(--slab);
@@ -381,7 +384,7 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
 .opt.on .sw::after { transform: translateX(12px); }
 
 /* ---------- desktop widget ---------- */
-.wshell { gap: 12px; padding: 14px; align-items: center; }
+.wshell { gap: 12px; padding: 14px; align-items: center; border-radius: 22px; }
 
 .wscreen {
   flex: 1;

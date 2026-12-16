@@ -75,16 +75,14 @@ fn quit_if_hidden(app: AppHandle) {
     }
 }
 
-// Windows 11: native anti-aliased rounded corners, no light border.
+// The rounded shape is drawn by the page on a transparent window: stop Windows 11 from clipping it.
 #[cfg(windows)]
 fn style_window(w: &tauri::WebviewWindow) {
     use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
     let Ok(hwnd) = w.hwnd() else { return };
-    let round: u32 = 2; // DWMWCP_ROUND
-    let no_border: u32 = 0xFFFF_FFFE; // DWMWA_COLOR_NONE
+    let do_not_round: u32 = 1; // DWMWCP_DONOTROUND
     unsafe {
-        DwmSetWindowAttribute(hwnd.0 as _, 33, &round as *const u32 as _, 4);
-        DwmSetWindowAttribute(hwnd.0 as _, 34, &no_border as *const u32 as _, 4);
+        DwmSetWindowAttribute(hwnd.0 as _, 33, &do_not_round as *const u32 as _, 4);
     }
 }
 
