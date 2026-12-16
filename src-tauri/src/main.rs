@@ -44,40 +44,89 @@ fn disarm(generation: State<Generation>) {
     generation.0.fetch_add(1, SeqCst);
 }
 
-const CORNER_RADIUS: f64 = 30.0;
+fn window_visible(app: &AppHandle, label: &str) -> bool {
+    app.get_webview_window(label)
+        .and_then(|w| w.is_visible().ok())
+        .unwrap_or(false)
+}
 
-// Clip the window to a rounded rectangle; works without a transparent webview.
+fn show_main_window(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
+}
+
+#[tauri::command]
+fn show_main(app: AppHandle) {
+    show_main_window(&app);
+}
+
+#[tauri::command]
+fn main_visible(app: AppHandle) -> bool {
+    window_visible(&app, "main")
+}
+
+#[tauri::command]
+fn quit_if_hidden(app: AppHandle) {
+    if !window_visible(&app, "main") && !window_visible(&app, "widget") {
+        app.exit(0);
+    }
+}
+
+// Windows 11: native anti-aliased rounded corners, no light border.
 #[cfg(windows)]
-fn round_corners(w: &tauri::WebviewWindow) {
-    use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
-    let (Ok(hwnd), Ok(size)) = (w.hwnd(), w.inner_size()) else { return };
-    let d = (CORNER_RADIUS * 2.0 * w.scale_factor().unwrap_or(1.0)).round() as i32;
+fn style_window(w: &tauri::WebviewWindow) {
+    use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
+    let Ok(hwnd) = w.hwnd() else { return };
+    let round: u32 = 2; // DWMWCP_ROUND
+    let no_border: u32 = 0xFFFF_FFFE; // DWMWA_COLOR_NONE
     unsafe {
-        let rgn = CreateRoundRectRgn(0, 0, size.width as i32 + 1, size.height as i32 + 1, d, d);
-        SetWindowRgn(hwnd.0 as _, rgn, 1);
+        DwmSetWindowAttribute(hwnd.0 as _, 33, &round as *const u32 as _, 4);
+        DwmSetWindowAttribute(hwnd.0 as _, 34, &no_border as *const u32 as _, 4);
     }
 }
 
 #[cfg(not(windows))]
-fn round_corners(_: &tauri::WebviewWindow) {}
-
-#[tauri::command]
-fn round_window(window: tauri::WebviewWindow) {
-    round_corners(&window);
-}
+fn style_window(_: &tauri::WebviewWindow) {}
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main_window(app)))
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_state_flags(tauri_plugin_window_state::StateFlags::POSITION)
+                .build(),
+        )
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec!["--widget"]),
+        ))
         .plugin(tauri_plugin_notification::init())
         .manage(Generation(Arc::new(AtomicU64::new(0))))
-        .invoke_handler(tauri::generate_handler![arm, disarm, round_window])
+        .invoke_handler(tauri::generate_handler![arm, disarm, show_main, main_visible, quit_if_hidden])
         .setup(|app| {
-            if let Some(w) = app.get_webview_window("main") {
-                round_corners(&w);
-                let w2 = w.clone();
-                w.on_window_event(move |e| {
-                    if matches!(e, tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. }) {
-                        round_corners(&w2);
+            let widget_only = std::env::args().any(|a| a == "--widget");
+            for label in ["main", "widget"] {
+                if let Some(w) = app.get_webview_window(label) {
+                    style_window(&w);
+                }
+            }
+            if let Some(main) = app.get_webview_window("main") {
+                if !widget_only {
+                    let _ = main.show();
+                }
+                let handle = app.handle().clone();
+                let main2 = main.clone();
+                main.on_window_event(move |e| {
+                    if let tauri::WindowEvent::CloseRequested { api, .. } = e {
+                        api.prevent_close();
+                        if window_visible(&handle, "widget") {
+                            let _ = main2.hide();
+                        } else {
+                            handle.exit(0);
+                        }
                     }
                 });
             }
