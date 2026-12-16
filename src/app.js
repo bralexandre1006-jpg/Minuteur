@@ -4,7 +4,6 @@
   const win = T?.window?.getCurrentWindow?.();
 
   const KEY = 'minuteur.v1';
-  const CIRC = 2 * Math.PI * 166;
   const MAX = (23 * 3600 + 59 * 60 + 59) * 1000;
   const PRESETS = [1, 5, 10, 25];
   const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
@@ -176,7 +175,7 @@
   function tick() {
     const ms = remaining();
     const frac = s.status === 'idle' || s.status === 'done' ? 1 : s.total ? ms / s.total : 0;
-    prog.style.strokeDashoffset = String(CIRC * (1 - Math.min(1, frac)));
+    prog.style.setProperty('--p', Math.min(1, frac).toFixed(4));
 
     const [h, m, sec] = split(ms);
     const key = `${s.status}|${h}:${m}:${sec}`;

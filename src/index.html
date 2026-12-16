@@ -7,62 +7,61 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="shell" id="shell" data-status="idle">
-    <div class="disc" data-tauri-drag-region>
-      <svg class="dial" viewBox="0 0 360 360" aria-hidden="true">
-        <circle class="track" cx="180" cy="180" r="166"/>
-        <circle class="prog" id="prog" cx="180" cy="180" r="166"/>
-      </svg>
+  <main class="shell" id="shell" data-status="idle" data-tauri-drag-region>
+    <section class="screen dots" data-tauri-drag-region>
+      <input id="label" class="label" placeholder="Nom du minuteur" maxlength="24" spellcheck="false" autocomplete="off">
 
-      <div class="face" data-tauri-drag-region>
-        <div class="lights">
-          <button class="light min" id="btnMin" title="Réduire" aria-label="Réduire"></button>
-          <button class="light pin" id="btnPin" title="Toujours au premier plan" aria-label="Toujours au premier plan"></button>
-          <button class="light close" id="btnClose" title="Fermer" aria-label="Fermer"></button>
+      <div class="time" id="time" aria-live="off">
+        <div class="unit" data-u="h">
+          <button class="step" data-k="h" data-dir="1" aria-label="Plus d'heures"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+          <span class="seg" data-k="h">00</span>
+          <button class="step" data-k="h" data-dir="-1" aria-label="Moins d'heures"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
-
-        <input id="label" class="label" placeholder="Nom du minuteur" maxlength="28" spellcheck="false" autocomplete="off">
-
-        <div class="time" id="time" aria-live="off">
-          <div class="unit" data-u="h">
-            <button class="step" data-k="h" data-dir="1" aria-label="Plus d'heures"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-            <span class="seg" data-k="h">00</span>
-            <button class="step" data-k="h" data-dir="-1" aria-label="Moins d'heures"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-          </div>
-          <span class="colon" data-c="h">:</span>
-          <div class="unit" data-u="m">
-            <button class="step" data-k="m" data-dir="1" aria-label="Plus de minutes"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-            <span class="seg" data-k="m">05</span>
-            <button class="step" data-k="m" data-dir="-1" aria-label="Moins de minutes"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-          </div>
-          <span class="colon">:</span>
-          <div class="unit" data-u="s">
-            <button class="step" data-k="s" data-dir="1" aria-label="Plus de secondes"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-            <span class="seg" data-k="s">00</span>
-            <button class="step" data-k="s" data-dir="-1" aria-label="Moins de secondes"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-          </div>
+        <span class="colon" data-c="h">:</span>
+        <div class="unit" data-u="m">
+          <button class="step" data-k="m" data-dir="1" aria-label="Plus de minutes"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+          <span class="seg" data-k="m">05</span>
+          <button class="step" data-k="m" data-dir="-1" aria-label="Moins de minutes"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
-        <div class="sub" id="sub" data-tauri-drag-region></div>
-
-        <div class="chips-area">
-          <div class="chips" id="presets"></div>
-          <div class="chips extras" id="extras">
-            <button class="chip" data-add="60">+1 min</button>
-            <button class="chip" data-add="300">+5 min</button>
-            <button class="chip" data-add="600">+10 min</button>
-          </div>
-        </div>
-
-        <div class="controls">
-          <button class="round" id="btnReset" title="Annuler" aria-label="Annuler"></button>
-          <button class="primary" id="btnMain"></button>
-          <button class="round" id="btnSound" title="Son de l'alarme" aria-label="Son de l'alarme">
-            <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
-            <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
-          </button>
+        <span class="colon">:</span>
+        <div class="unit" data-u="s">
+          <button class="step" data-k="s" data-dir="1" aria-label="Plus de secondes"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+          <span class="seg" data-k="s">00</span>
+          <button class="step" data-k="s" data-dir="-1" aria-label="Moins de secondes"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
       </div>
-    </div>
+      <div class="sub" id="sub" data-tauri-drag-region></div>
+
+      <div class="bar"><i id="prog"></i></div>
+    </section>
+
+    <section class="pad" data-tauri-drag-region>
+      <button class="key primary" id="btnMain"></button>
+      <button class="key" id="btnReset" title="Annuler" aria-label="Annuler"></button>
+      <button class="key" id="btnSound" title="Son de l'alarme" aria-label="Son de l'alarme">
+        <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+
+      <div class="strip dots">
+        <div class="chips" id="presets"></div>
+        <div class="chips extras" id="extras">
+          <button class="chip" data-add="60">+1 min</button>
+          <button class="chip" data-add="300">+5 min</button>
+          <button class="chip" data-add="600">+10 min</button>
+        </div>
+      </div>
+
+      <button class="key" id="btnMin" title="Réduire" aria-label="Réduire">
+        <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+      </button>
+      <button class="key" id="btnPin" title="Toujours au premier plan" aria-label="Toujours au premier plan">
+        <svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>
+      </button>
+      <button class="key danger" id="btnClose" title="Fermer" aria-label="Fermer">
+        <svg viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M7.5 7a7 7 0 1 0 9 0"/></svg>
+      </button>
+    </section>
   </main>
 
   <script src="app.js"></script>
