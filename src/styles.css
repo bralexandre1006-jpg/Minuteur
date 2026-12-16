@@ -400,7 +400,7 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
 [data-status="idle"] .wscreen .time { margin-top: 8px; }
 .wscreen .time.long { font-size: 30px; }
 .wscreen .sub { display: none; }
-[data-status="idle"] .wlabel { display: none; }
+.wlabel { display: none; }
 .wscreen .bar { left: 22px; right: 22px; bottom: 11px; height: 3px; }
 
 .wkeys { display: flex; align-items: center; gap: 10px; }
