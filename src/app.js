@@ -4,9 +4,12 @@
   const win = T?.window?.getCurrentWindow?.();
 
   const KEY = 'minuteur.v1';
-  const CIRC = 2 * Math.PI * 163;
+  const CIRC = 2 * Math.PI * 166;
   const MAX = (23 * 3600 + 59 * 60 + 59) * 1000;
   const PRESETS = [1, 5, 10, 25];
+  const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></svg>';
+  const ICON_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const ICON_CANCEL = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
   const ICON_REPEAT = '<svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1L4 14.5"/><path d="M4 19.5v-5h5"/></svg>';
   const BELL = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
@@ -148,7 +151,12 @@
   // ---------- rendering ----------
   function render() {
     shell.dataset.status = s.status;
-    btnMain.textContent = { idle: 'Démarrer', running: 'Pause', paused: 'Reprendre', done: 'OK' }[s.status];
+    const mainTitle = { idle: 'Démarrer', running: 'Pause', paused: 'Reprendre', done: 'OK' }[s.status];
+    if (btnMain.title !== mainTitle) {
+      btnMain.title = mainTitle;
+      btnMain.setAttribute('aria-label', mainTitle);
+      btnMain.innerHTML = s.status === 'running' ? ICON_PAUSE : s.status === 'done' ? ICON_OK : ICON_PLAY;
+    }
     const rep = s.status === 'done';
     if (btnReset.dataset.mode !== String(rep)) {
       btnReset.dataset.mode = String(rep);
@@ -206,15 +214,8 @@
   }
 
   // ---------- UI wiring ----------
-  $('ticks').innerHTML = '<circle class="rim" cx="180" cy="180" r="138"/>' + Array.from({ length: 60 }, (_, i) => {
-    const a = i * Math.PI / 30, major = i % 15 === 0;
-    const p = r => [180 + r * Math.sin(a), 180 - r * Math.cos(a)].map(v => v.toFixed(1));
-    const [x1, y1] = p(major ? 128 : 133), [x2, y2] = p(138);
-    return `<line class="${major ? 'major' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  }).join('');
-
   $('presets').innerHTML = PRESETS.map(min =>
-    `<button class="chip" data-min="${min}">${min}<small>min</small></button>`
+    `<button class="chip" data-min="${min}">${min} min</button>`
   ).join('');
 
   $('presets').addEventListener('click', e => {
