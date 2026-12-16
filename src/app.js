@@ -4,9 +4,11 @@
   const win = T?.window?.getCurrentWindow?.();
 
   const KEY = 'minuteur.v1';
-  const CIRC = 2 * Math.PI * 118;
+  const CIRC = 2 * Math.PI * 163;
   const MAX = (23 * 3600 + 59 * 60 + 59) * 1000;
-  const PRESETS = [1, 3, 5, 10, 15, 20, 25, 30, 45, 60];
+  const PRESETS = [1, 5, 10, 25];
+  const ICON_CANCEL = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+  const ICON_REPEAT = '<svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1L4 14.5"/><path d="M4 19.5v-5h5"/></svg>';
   const BELL = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
 
   const $ = id => document.getElementById(id);
@@ -147,7 +149,13 @@
   function render() {
     shell.dataset.status = s.status;
     btnMain.textContent = { idle: 'Démarrer', running: 'Pause', paused: 'Reprendre', done: 'OK' }[s.status];
-    btnReset.textContent = s.status === 'done' ? 'Répéter' : 'Annuler';
+    const rep = s.status === 'done';
+    if (btnReset.dataset.mode !== String(rep)) {
+      btnReset.dataset.mode = String(rep);
+      btnReset.innerHTML = rep ? ICON_REPEAT : ICON_CANCEL;
+      btnReset.title = rep ? 'Répéter' : 'Annuler';
+      btnReset.setAttribute('aria-label', btnReset.title);
+    }
     btnReset.disabled = s.status === 'idle';
     btnMain.disabled = s.status === 'idle' && s.setMs <= 0;
     document.querySelectorAll('#presets .chip').forEach(c => c.classList.toggle('on', +c.dataset.min * 60000 === s.setMs));
@@ -198,8 +206,16 @@
   }
 
   // ---------- UI wiring ----------
+  $('ticks').innerHTML = '<circle class="rim" cx="180" cy="180" r="151"/>' + Array.from({ length: 60 }, (_, i) => {
+    const a = i * Math.PI / 30, major = i % 5 === 0;
+    const r1 = major ? 136 : 141, r2 = 146;
+    const p = r => [180 + r * Math.sin(a), 180 - r * Math.cos(a)].map(v => v.toFixed(1));
+    const [x1, y1] = p(r1), [x2, y2] = p(r2);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${major ? 3.5 : 1.6}" opacity="${major ? 1 : .45}"/>`;
+  }).join('');
+
   $('presets').innerHTML = PRESETS.map(min =>
-    `<button class="chip glass" data-min="${min}">${min === 60 ? '1<small> h</small>' : `${min}<small> min</small>`}</button>`
+    `<button class="chip" data-min="${min}">${min}<small>min</small></button>`
   ).join('');
 
   $('presets').addEventListener('click', e => {
