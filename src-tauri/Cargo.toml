@@ -1,6 +1,6 @@
 [package]
 name = "minuteur"
-version = "1.4.1"
+version = "1.4.2"
 edition = "2021"
 
 [build-dependencies]
@@ -14,7 +14,7 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi"] }
 
 [profile.release]
 codegen-units = 1

@@ -89,6 +89,23 @@ fn style_window(w: &tauri::WebviewWindow) {
 #[cfg(not(windows))]
 fn style_window(_: &tauri::WebviewWindow) {}
 
+// Clip the window to a rounded rectangle: works even where window transparency is not honoured.
+#[tauri::command]
+fn round(window: tauri::WebviewWindow, radius: f64) {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+        let (Ok(hwnd), Ok(size), Ok(scale)) = (window.hwnd(), window.inner_size(), window.scale_factor()) else { return };
+        let d = (radius * scale * 2.0).round() as i32;
+        unsafe {
+            let rgn = CreateRoundRectRgn(0, 0, size.width as i32 + 1, size.height as i32 + 1, d, d);
+            SetWindowRgn(hwnd.0 as _, rgn, 1);
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = (window, radius);
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main_window(app)))
@@ -103,7 +120,7 @@ fn main() {
         ))
         .plugin(tauri_plugin_notification::init())
         .manage(Generation(Arc::new(AtomicU64::new(0))))
-        .invoke_handler(tauri::generate_handler![arm, disarm, show_main, main_visible, quit_if_hidden])
+        .invoke_handler(tauri::generate_handler![arm, disarm, show_main, main_visible, quit_if_hidden, round])
         .setup(|app| {
             let widget_only = std::env::args().any(|a| a == "--widget");
             for label in ["main", "widget"] {

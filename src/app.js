@@ -394,9 +394,14 @@
   function applyScale(sc, persist) {
     s[SCALE_KEY] = Math.min(1.8, Math.max(.6, Math.round(sc * 100) / 100));
     document.documentElement.style.zoom = s[SCALE_KEY];
-    if (win && T.dpi?.LogicalSize) win.setSize(new T.dpi.LogicalSize(Math.round(BASE[0] * s[SCALE_KEY]), Math.round(BASE[1] * s[SCALE_KEY]))).catch(() => {});
+    if (win && T.dpi?.LogicalSize) win.setSize(new T.dpi.LogicalSize(Math.round(BASE[0] * s[SCALE_KEY]), Math.round(BASE[1] * s[SCALE_KEY]))).then(clip).catch(() => {});
     if (persist) save();
   }
+  const RADIUS = IS_WIDGET ? 40 : 38;
+  const clip = () => invoke?.('round', { radius: RADIUS * (s[SCALE_KEY] || 1) }).catch(() => {});
+  win?.onResized?.(clip);
+  win?.onScaleChanged?.(clip);
+  clip();
   const canResize = () => !isLocked();
   const grip = $('grip');
   grip?.addEventListener('pointerdown', e => {
