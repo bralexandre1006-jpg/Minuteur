@@ -86,11 +86,32 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
   justify-content: center;
 }
 
+.mini {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--fg3);
+  transition: color .15s, background .15s;
+  z-index: 1;
+}
+
+.mini.right { left: auto; right: 18px; }
+.mini:hover { color: var(--fg); background: rgba(255, 255, 255, .06); }
+.mini.on { color: var(--red); }
+.mini svg { width: 16px; height: 16px; stroke-width: 2; }
+#btnLock .lk-on, #btnLock.on .lk-off { display: none; }
+#btnLock.on .lk-on { display: block; }
+
 .label {
   position: absolute;
-  top: 26px;
-  left: 30px;
-  right: 30px;
+  top: 25px;
+  left: 54px;
+  right: 54px;
   height: 18px;
   border: 0;
   outline: 0;
@@ -274,6 +295,25 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
   opacity: 0;
   pointer-events: none;
 }
+
+.shell { position: relative; }
+
+.grip {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  opacity: .35;
+  background:
+    linear-gradient(135deg, transparent 45%, var(--fg2) 46% 54%, transparent 55%) 6px 6px / 12px 12px no-repeat,
+    linear-gradient(135deg, transparent 45%, var(--fg2) 46% 54%, transparent 55%) 11px 11px / 7px 7px no-repeat;
+  transition: opacity .15s;
+}
+
+.grip:hover { opacity: .9; }
+.locked .grip { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   [data-status="done"] .time, [data-status="running"] .colon { animation: none; }

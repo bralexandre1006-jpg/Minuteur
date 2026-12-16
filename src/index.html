@@ -9,6 +9,13 @@
 <body>
   <main class="shell" id="shell" data-status="idle" data-tauri-drag-region>
     <section class="screen dots" data-tauri-drag-region>
+      <button class="mini" id="btnLock" aria-label="Verrouiller la position">
+        <svg class="lk-off" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.8-1.2"/></svg>
+        <svg class="lk-on" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+      <button class="mini right" id="btnWidget" aria-label="Mode widget">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+      </button>
       <input id="label" class="label" placeholder="Nom du minuteur" maxlength="24" spellcheck="false" autocomplete="off">
 
       <div class="time" id="time" aria-live="off">
@@ -62,6 +69,7 @@
         <svg viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M7.5 7a7 7 0 1 0 9 0"/></svg>
       </button>
     </section>
+    <div class="grip" id="grip" title="Glisser pour agrandir ou rétrécir (ou Ctrl + molette)"></div>
   </main>
 
   <script src="app.js"></script>

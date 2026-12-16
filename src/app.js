@@ -23,7 +23,7 @@
   let raf = 0, lastKey = '', alarm = null, ac = null, buf = '', labelTimer = 0;
 
   function load() {
-    const d = { setMs: 300000, label: '', sound: true, pin: false, status: 'idle', total: 0, endAt: 0, remaining: 0 };
+    const d = { setMs: 300000, label: '', sound: true, pin: false, widget: false, locked: false, pos: null, scale: 1, status: 'idle', total: 0, endAt: 0, remaining: 0 };
     try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return d; }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }
@@ -167,6 +167,10 @@
     btnMain.disabled = s.status === 'idle' && s.setMs <= 0;
     document.querySelectorAll('#presets .chip').forEach(c => c.classList.toggle('on', +c.dataset.min * 60000 === s.setMs));
     $('btnPin').classList.toggle('on', s.pin);
+    $('btnWidget').classList.toggle('on', s.widget);
+    $('btnLock').classList.toggle('on', s.locked);
+    $('btnLock').title = s.locked ? 'Déverrouiller la position' : 'Verrouiller la position';
+    $('btnWidget').title = s.widget ? 'Quitter le mode widget' : 'Mode widget (posé sur le bureau)';
     $('btnSound').classList.toggle('muted', !s.sound);
     lastKey = '';
     tick();
@@ -297,10 +301,73 @@
 
   $('btnClose').addEventListener('click', () => (win ? win.close() : window.close()));
   $('btnMin').addEventListener('click', () => win?.minimize());
+  function applyWindowMode() {
+    if (!win) return;
+    win.setAlwaysOnTop(s.pin && !s.widget).catch(() => {});
+    win.setAlwaysOnBottom(s.widget).catch(() => {});
+    win.setSkipTaskbar(s.widget).catch(() => {});
+  }
+
+  const dragEls = [...document.querySelectorAll('[data-tauri-drag-region]')];
+  function applyLock() {
+    dragEls.forEach(el => (s.locked ? el.removeAttribute('data-tauri-drag-region') : el.setAttribute('data-tauri-drag-region', '')));
+    shell.classList.toggle('locked', s.locked);
+  }
+
   $('btnPin').addEventListener('click', () => {
     s.pin = !s.pin;
-    win?.setAlwaysOnTop(s.pin).catch(() => {});
+    if (s.pin) s.widget = false;
+    applyWindowMode();
     save(); render();
+  });
+  $('btnWidget').addEventListener('click', () => {
+    s.widget = !s.widget;
+    if (s.widget) s.pin = false;
+    applyWindowMode();
+    save(); render();
+  });
+  $('btnLock').addEventListener('click', () => {
+    s.locked = !s.locked;
+    applyLock();
+    save(); render();
+  });
+
+  const BASE_W = 620, BASE_H = 320;
+  function applyScale(sc, persist) {
+    s.scale = Math.min(1.8, Math.max(.6, Math.round(sc * 100) / 100));
+    document.documentElement.style.zoom = s.scale;
+    if (win && T.dpi?.LogicalSize) win.setSize(new T.dpi.LogicalSize(Math.round(BASE_W * s.scale), Math.round(BASE_H * s.scale))).catch(() => {});
+    if (persist) save();
+  }
+
+  const grip = $('grip');
+  grip.addEventListener('pointerdown', e => {
+    if (s.locked || e.button !== 0) return;
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    const x0 = e.screenX, y0 = e.screenY, sc0 = s.scale;
+    let pending = 0;
+    const move = ev => {
+      const d = Math.max((ev.screenX - x0) / BASE_W, (ev.screenY - y0) / BASE_H);
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => applyScale(sc0 + d, false));
+    };
+    const up = () => { grip.removeEventListener('pointermove', move); save(); };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up, { once: true });
+    grip.addEventListener('pointercancel', up, { once: true });
+  });
+
+  document.addEventListener('wheel', e => {
+    if (!e.ctrlKey || s.locked) return;
+    e.preventDefault();
+    applyScale(s.scale + (e.deltaY < 0 ? .1 : -.1), true);
+  }, { passive: false });
+
+  let moveTimer = 0;
+  win?.onMoved?.(({ payload }) => {
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(() => { s.pos = { x: payload.x, y: payload.y }; save(); }, 300);
   });
   $('btnSound').addEventListener('click', () => {
     s.sound = !s.sound;
@@ -321,7 +388,10 @@
     if (s.endAt <= Date.now()) s.status = 'done';
     else arm();
   }
-  if (s.pin) win?.setAlwaysOnTop(true).catch(() => {});
+  if (win && s.pos && T.dpi?.PhysicalPosition) win.setPosition(new T.dpi.PhysicalPosition(s.pos.x, s.pos.y)).catch(() => {});
+  applyWindowMode();
+  applyLock();
+  if (s.scale !== 1) applyScale(s.scale, false);
   if (!invoke && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   render();
   loop();
