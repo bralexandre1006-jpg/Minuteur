@@ -1,11 +1,4 @@
 @font-face {
-  font-family: "DotGothic16";
-  src: url("fonts/dotgothic.woff2") format("woff2");
-  font-weight: 400;
-  font-display: block;
-}
-
-@font-face {
   font-family: "Inter";
   src: url("fonts/inter.woff2") format("woff2");
   font-weight: 100 900;
@@ -131,19 +124,21 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
 .time {
   display: flex;
   align-items: center;
-  font-family: "DotGothic16", "Inter", monospace;
-  font-size: 52px;
+  font-size: 56px;
+  font-weight: 300;
   line-height: 1;
+  letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
 }
 
-.time.long { font-size: 40px; }
-[data-view="widget"] .time { font-size: 32px; }
-[data-view="widget"] .time.long { font-size: 28px; }
+.time.long { font-size: 44px; }
+[data-view="widget"] .time { font-size: 36px; }
+[data-view="widget"] .time.long { font-size: 30px; }
 
 .unit, .colon { display: flex; flex-direction: column; align-items: center; }
 .unit[hidden], .colon[hidden] { display: none; }
-.colon { color: var(--red); transform: translateY(-.04em); }
+.colon { color: var(--red); padding: 0 .04em; transform: translateY(-.06em); }
 
 [data-status="running"] .colon { animation: tick 1s steps(1) infinite; }
 [data-status="idle"] .seg.zero { opacity: .3; }
