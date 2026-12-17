@@ -39,7 +39,7 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $p = Start-Process src-tauri/target/release/minuteur.exe -PassThru
+          $p = Start-Process src-tauri/target/release/minuteur.exe -ArgumentList '--demo' -PassThru
           Start-Sleep -Seconds 15
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height

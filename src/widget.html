@@ -7,27 +7,38 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-view="widget">
-  <main class="shell wshell" id="shell" data-status="idle" data-tauri-drag-region>
-    <section class="screen wscreen" data-tauri-drag-region>
-      <div class="wlabel" id="wlabel" data-tauri-drag-region></div>
-      <div class="time" id="time" data-tauri-drag-region>
-        <div class="unit" data-u="h"><button class="step" data-k="h" data-dir="1" aria-label="Plus"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span class="seg" data-k="h">00</span><button class="step" data-k="h" data-dir="-1" aria-label="Moins"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <main class="shell" id="shell" data-status="idle" data-drag>
+    <section class="screen" data-drag>
+      <div class="time" id="time" data-drag>
+        <div class="unit" data-u="h">
+          <button class="step" data-k="h" data-dir="1" aria-label="Plus d'heures"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+          <span class="seg" data-k="h">00</span>
+          <button class="step" data-k="h" data-dir="-1" aria-label="Moins d'heures"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
         <span class="colon" data-c="h">:</span>
-        <div class="unit" data-u="m"><button class="step" data-k="m" data-dir="1" aria-label="Plus"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span class="seg" data-k="m">05</span><button class="step" data-k="m" data-dir="-1" aria-label="Moins"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+        <div class="unit" data-u="m">
+          <button class="step" data-k="m" data-dir="1" aria-label="Plus de minutes"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+          <span class="seg" data-k="m">05</span>
+          <button class="step" data-k="m" data-dir="-1" aria-label="Moins de minutes"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
         <span class="colon">:</span>
-        <div class="unit" data-u="s"><button class="step" data-k="s" data-dir="1" aria-label="Plus"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span class="seg" data-k="s">00</span><button class="step" data-k="s" data-dir="-1" aria-label="Moins"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+        <div class="unit" data-u="s">
+          <button class="step" data-k="s" data-dir="1" aria-label="Plus de secondes"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+          <span class="seg" data-k="s">00</span>
+          <button class="step" data-k="s" data-dir="-1" aria-label="Moins de secondes"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
       </div>
-      <div class="sub" id="sub" data-tauri-drag-region></div>
+      <div class="sub" id="sub"></div>
       <div class="bar"><i id="prog"></i></div>
     </section>
 
-    <div class="wkeys" data-tauri-drag-region>
-      <button class="key small" id="btnReset" title="Annuler" aria-label="Annuler"></button>
+    <div class="keys" data-drag>
+      <button class="key small" id="btnReset"></button>
       <button class="key primary" id="btnMain"></button>
     </div>
+
     <div class="grip" id="grip" title="Glisser pour agrandir ou rétrécir (ou Ctrl + molette)"></div>
   </main>
-
   <script src="app.js"></script>
 </body>
 </html>
