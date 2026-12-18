@@ -26,7 +26,7 @@
   const $ = id => document.getElementById(id);
   const on = (id, ev, fn, opt) => $(id)?.addEventListener(ev, fn, opt);
   const shell = $('shell'), timeEl = $('time'), sub = $('sub'), prog = $('prog');
-  const btnMain = $('btnMain'), btnReset = $('btnReset'), label = $('label'), menu = $('menu'), grip = $('grip');
+  const btnMain = $('btnMain'), btnReset = $('btnReset'), label = $('label'), menu = $('menu'), grip = $('grip'), picker = $('picker');
   const seg = k => timeEl.querySelector(`.seg[data-k="${k}"]`);
   const segs = { h: seg('h'), m: seg('m'), s: seg('s') };
   const unitH = timeEl.querySelector('.unit[data-u="h"]'), colonH = timeEl.querySelector('.colon[data-c="h"]');
@@ -161,6 +161,7 @@
   function render() {
     shell.dataset.status = s.status;
     shell.classList.toggle('locked', isLocked());
+    if (picker && s.status !== 'idle') picker.hidden = true;
     const [mainIcon, mainTitle] = {
       idle: [ICON.play, 'Démarrer'], running: [ICON.pause, 'Pause'], paused: [ICON.play, 'Reprendre'], done: [ICON.ok, 'OK'],
     }[s.status];
@@ -239,7 +240,7 @@
   const stopHold = () => { clearTimeout(holdT); clearInterval(holdI); };
   timeEl.addEventListener('pointerdown', e => {
     const u = e.target.closest('.unit');
-    if (!u || e.button !== 0 || s.status !== 'idle') return;
+    if (WIDGET || !u || e.button !== 0 || s.status !== 'idle') return;
     e.preventDefault();
     const r = u.getBoundingClientRect();
     const dir = e.clientY < r.top + r.height / 2 ? 1 : -1;
@@ -250,6 +251,63 @@
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => timeEl.addEventListener(t, stopHold));
   window.addEventListener('blur', stopHold);
+
+  // ---------- widget: iPhone-style wheel picker ----------
+  if (WIDGET) {
+    const ROW = 32;
+    const wheels = [...picker.querySelectorAll('.wheel')];
+    const val = w => Math.max(0, Math.min(w.children.length - 3, Math.round(w.scrollTop / ROW)));
+    const mark = w => { const v = val(w); [...w.children].forEach((c, i) => c.classList.toggle('sel', i - 1 === v)); };
+    const snap = (w, v) => w.scrollTo({ top: v * ROW, behavior: 'smooth' });
+
+    wheels.forEach(w => {
+      const n = w.dataset.k === 'h' ? 24 : 60;
+      w.innerHTML = '<i></i>' + Array.from({ length: n }, (_, i) => `<b>${pad(i)}</b>`).join('') + '<i></i>';
+      w.addEventListener('scroll', () => mark(w), { passive: true });
+      w.addEventListener('wheel', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.ctrlKey) snap(w, val(w) + (e.deltaY > 0 ? 1 : -1));
+      }, { passive: false });
+      w.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        w.setPointerCapture(e.pointerId);
+        w.classList.add('drag');
+        const y0 = e.clientY, top0 = w.scrollTop;
+        let moved = false;
+        const move = ev => { const dy = ev.clientY - y0; if (Math.abs(dy) > 3) moved = true; w.scrollTop = top0 - dy; };
+        const up = ev => {
+          w.removeEventListener('pointermove', move);
+          w.classList.remove('drag');
+          let v = val(w);
+          const b = !moved && document.elementFromPoint(ev.clientX, ev.clientY)?.closest('b');
+          if (b && b.parentElement === w) v = [...w.children].indexOf(b) - 1;
+          snap(w, v);
+        };
+        w.addEventListener('pointermove', move);
+        w.addEventListener('pointerup', up, { once: true });
+        w.addEventListener('pointercancel', up, { once: true });
+      });
+    });
+
+    const openPicker = () => {
+      if (s.status !== 'idle') return;
+      picker.hidden = false;
+      split(s.setMs).forEach((v, i) => { wheels[i].scrollTop = v * ROW; mark(wheels[i]); });
+    };
+    const closePicker = ok => {
+      if (ok) { buf = ''; setParts(...wheels.map(val)); }
+      picker.hidden = true;
+    };
+    timeEl.addEventListener('click', openPicker);
+    on('pickOk', 'click', () => closePicker(true));
+    document.addEventListener('keydown', e => {
+      if (picker.hidden) return;
+      if (e.key === 'Escape') closePicker(false);
+      if (e.key === 'Enter') closePicker(true);
+    });
+  }
 
   // ---------- main window ----------
   if (!WIDGET) {
