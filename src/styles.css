@@ -1,6 +1,6 @@
 @font-face {
-  font-family: "Inter";
-  src: url("fonts/inter.woff2") format("woff2");
+  font-family: "Outfit";
+  src: url("fonts/outfit.woff2") format("woff2");
   font-weight: 100 900;
   font-display: block;
 }
@@ -29,7 +29,7 @@ html, body {
 }
 
 body {
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
   color: var(--fg);
   user-select: none;
   -webkit-font-smoothing: antialiased;
@@ -124,21 +124,20 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
 .time {
   display: flex;
   align-items: center;
-  font-size: 56px;
-  font-weight: 300;
+  font-size: 60px;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -.02em;
+  letter-spacing: -.01em;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum", "cv11";
 }
 
-.time.long { font-size: 44px; }
-[data-view="widget"] .time { font-size: 42px; font-weight: 400; }
-[data-view="widget"] .time.long { font-size: 34px; }
+.time.long { font-size: 46px; }
+[data-view="widget"] .time { font-size: 46px; }
+[data-view="widget"] .time.long { font-size: 36px; }
 
 .unit, .colon { display: flex; flex-direction: column; align-items: center; }
 .unit[hidden], .colon[hidden] { display: none; }
-.colon { color: var(--red); padding: 0 .04em; transform: translateY(-.06em); }
+.colon { color: #3a3a3c; padding: 0 .03em; transform: translateY(-.05em); }
 
 [data-status="idle"] .seg.zero { opacity: .3; }
 [data-status="paused"] .time { opacity: .5; }
@@ -173,17 +172,15 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
   color: var(--fg2);
   pointer-events: none;
 }
 
 .sub svg { width: 12px; height: 12px; stroke-width: 2; }
 [data-status="idle"] .sub { display: none; }
-[data-view="widget"] .sub { margin-top: 6px; height: 14px; font-size: 10px; letter-spacing: 1.6px; color: var(--fg3); }
+[data-view="widget"] .sub { margin-top: 4px; height: 16px; font-size: 13px; }
 [data-view="widget"] .sub svg { width: 11px; height: 11px; }
 
 .bar {

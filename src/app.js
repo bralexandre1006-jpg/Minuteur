@@ -205,7 +205,7 @@
       segs.m.classList.toggle('zero', idle && h === 0 && m === 0);
       segs.s.classList.toggle('zero', idle && ms === 0);
 
-      if (s.status === 'running') sub.innerHTML = `${ICON.bell}<span>${clock(s.endAt)}</span>`;
+      if (s.status === 'running') sub.textContent = `Fin à ${clock(s.endAt)}`;
       else sub.textContent = { paused: 'En pause', done: 'Terminé' }[s.status] || '';
 
       if (!WIDGET) {
