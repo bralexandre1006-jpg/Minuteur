@@ -424,7 +424,8 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
   transition: color .12s;
 }
 
-.wheel b.sel { color: var(--fg); }
+.wheel b.sel { color: var(--fg2); }
+.wheel.active b.sel { color: var(--fg); }
 .psep { position: relative; font-size: 22px; font-weight: 800; color: #3a3a3c; }
 .picker .primary { width: 68px; height: 68px; flex: none; }
 .picker .primary svg { width: 24px; height: 24px; }

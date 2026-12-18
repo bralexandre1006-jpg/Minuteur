@@ -252,26 +252,45 @@
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => timeEl.addEventListener(t, stopHold));
   window.addEventListener('blur', stopHold);
 
-  // ---------- widget: iPhone-style wheel picker ----------
+  // ---------- widget: iPhone-style wheel picker (looping, mouse + keyboard) ----------
   if (WIDGET) {
-    const ROW = 32;
+    const ROW = 32, COPIES = 5;
     const wheels = [...picker.querySelectorAll('.wheel')];
-    const val = w => Math.max(0, Math.min(w.children.length - 3, Math.round(w.scrollTop / ROW)));
-    const mark = w => { const v = val(w); [...w.children].forEach((c, i) => c.classList.toggle('sel', i - 1 === v)); };
-    const snap = (w, v) => w.scrollTo({ top: v * ROW, behavior: 'smooth' });
+    let active = 1;
+    const size = w => (w.dataset.k === 'h' ? 24 : 60);
+    const idx = w => Math.max(0, Math.min(size(w) * COPIES - 1, Math.round(w.scrollTop / ROW)));
+    const val = w => idx(w) % size(w);
+    const mark = w => { const i = idx(w) + 1; [...w.children].forEach((c, j) => c.classList.toggle('sel', j === i)); };
+    const jump = (w, i) => {
+      w.classList.add('drag');
+      w.scrollTop = i * ROW;
+      mark(w);
+      requestAnimationFrame(() => w.classList.remove('drag'));
+    };
+    const setVal = (w, v) => jump(w, size(w) * 2 + v);
+    const recenter = w => { const n = size(w), i = idx(w); if (i < n * 2 || i >= n * 3) setVal(w, i % n); };
+    const snap = (w, i) => w.scrollTo({ top: i * ROW, behavior: 'smooth' });
+    const focusWheel = i => { active = (i + 3) % 3; wheels.forEach((w, j) => w.classList.toggle('active', j === active)); };
 
-    wheels.forEach(w => {
-      const n = w.dataset.k === 'h' ? 24 : 60;
-      w.innerHTML = '<i></i>' + Array.from({ length: n }, (_, i) => `<b>${pad(i)}</b>`).join('') + '<i></i>';
-      w.addEventListener('scroll', () => mark(w), { passive: true });
+    wheels.forEach((w, wi) => {
+      const n = size(w);
+      w.innerHTML = '<i></i>' + Array.from({ length: n * COPIES }, (_, i) => `<b>${pad(i % n)}</b>`).join('') + '<i></i>';
+      let idle = 0;
+      w.addEventListener('scroll', () => {
+        mark(w);
+        clearTimeout(idle);
+        idle = setTimeout(() => { if (!w.classList.contains('drag')) recenter(w); }, 160);
+      }, { passive: true });
       w.addEventListener('wheel', e => {
         e.preventDefault();
         e.stopPropagation();
-        if (!e.ctrlKey) snap(w, val(w) + (e.deltaY > 0 ? 1 : -1));
+        focusWheel(wi);
+        if (!e.ctrlKey) snap(w, idx(w) + (e.deltaY > 0 ? 1 : -1));
       }, { passive: false });
       w.addEventListener('pointerdown', e => {
         if (e.button !== 0) return;
         e.preventDefault();
+        focusWheel(wi);
         w.setPointerCapture(e.pointerId);
         w.classList.add('drag');
         const y0 = e.clientY, top0 = w.scrollTop;
@@ -280,10 +299,10 @@
         const up = ev => {
           w.removeEventListener('pointermove', move);
           w.classList.remove('drag');
-          let v = val(w);
+          let i = idx(w);
           const b = !moved && document.elementFromPoint(ev.clientX, ev.clientY)?.closest('b');
-          if (b && b.parentElement === w) v = [...w.children].indexOf(b) - 1;
-          snap(w, v);
+          if (b && b.parentElement === w) i = [...w.children].indexOf(b) - 1;
+          snap(w, i);
         };
         w.addEventListener('pointermove', move);
         w.addEventListener('pointerup', up, { once: true });
@@ -294,7 +313,8 @@
     const openPicker = () => {
       if (s.status !== 'idle') return;
       picker.hidden = false;
-      split(s.setMs).forEach((v, i) => { wheels[i].scrollTop = v * ROW; mark(wheels[i]); });
+      split(s.setMs).forEach((v, i) => setVal(wheels[i], v));
+      focusWheel(split(s.setMs)[0] ? 0 : 1);
     };
     const closePicker = ok => {
       if (ok) { buf = ''; setParts(...wheels.map(val)); }
@@ -303,9 +323,18 @@
     timeEl.addEventListener('click', openPicker);
     on('pickOk', 'click', () => closePicker(true));
     document.addEventListener('keydown', e => {
-      if (picker.hidden) return;
-      if (e.key === 'Escape') closePicker(false);
-      if (e.key === 'Enter') closePicker(true);
+      if (picker.hidden) {
+        if (s.status === 'idle' && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Enter')) { e.preventDefault(); openPicker(); }
+        return;
+      }
+      const w = wheels[active];
+      const k = e.key;
+      if (k === 'Escape') closePicker(false);
+      else if (k === 'Enter') closePicker(true);
+      else if (k === 'ArrowDown' || k === 'ArrowUp') { recenter(w); jump(w, idx(w) + (k === 'ArrowDown' ? 1 : -1)); }
+      else if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'Tab') focusWheel(active + (k === 'ArrowLeft' || e.shiftKey ? -1 : 1));
+      else return;
+      e.preventDefault();
     });
   }
 
