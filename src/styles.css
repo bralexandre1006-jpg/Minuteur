@@ -151,7 +151,7 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
   border-radius: 10px;
   display: grid;
   place-items: center;
-  color: var(--fg3);
+  color: var(--fg);
   opacity: 0;
   overflow: hidden;
   pointer-events: none;
@@ -159,12 +159,13 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
   transition: height .25s ease, opacity .2s, background .15s, color .15s;
 }
 
-.step svg { width: 16px; height: 16px; stroke-width: 2; }
-.step:hover { background: rgba(255, 255, 255, .06); color: var(--fg); }
-[data-status="idle"] .step { height: 24px; opacity: 1; pointer-events: auto; }
-[data-view="widget"] .step { width: 32px; }
-[data-view="widget"][data-status="idle"] .step,
-[data-view="widget"] [data-status="idle"] .step { height: 16px; }
+.step svg { width: 18px; height: 18px; stroke-width: 3; }
+[data-status="idle"] .step { height: 24px; pointer-events: auto; }
+[data-status="idle"] .time:hover .step { opacity: .45; }
+[data-status="idle"] .step:hover { opacity: 1; color: var(--fg); background: rgba(255, 255, 255, .08); }
+[data-view="widget"] .step { width: 34px; }
+[data-view="widget"] [data-status="idle"] .step { height: 18px; }
+[data-view="widget"] .step svg { width: 14px; height: 14px; }
 
 .sub {
   height: 18px;
