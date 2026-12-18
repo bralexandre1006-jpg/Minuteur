@@ -145,27 +145,8 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
 
 @keyframes blink { 50% { opacity: .2; } }
 
-.step {
-  width: 40px;
-  height: 0;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  color: var(--fg);
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-  touch-action: none;
-  transition: height .25s ease, opacity .2s, background .15s, color .15s;
-}
-
-.step svg { width: 18px; height: 18px; stroke-width: 3; }
-[data-status="idle"] .step { height: 24px; pointer-events: auto; }
-[data-status="idle"] .time:hover .step { opacity: .45; }
-[data-status="idle"] .step:hover { opacity: 1; color: var(--fg); background: rgba(255, 255, 255, .08); }
-[data-view="widget"] .step { width: 34px; }
-[data-view="widget"] [data-status="idle"] .step { height: 18px; }
-[data-view="widget"] .step svg { width: 14px; height: 14px; }
+[data-status="idle"] .unit { cursor: ns-resize; }
+[data-status="idle"] .unit:hover .seg { color: #fff; }
 
 .sub {
   height: 18px;

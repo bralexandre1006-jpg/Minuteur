@@ -238,10 +238,12 @@
   let holdT = 0, holdI = 0;
   const stopHold = () => { clearTimeout(holdT); clearInterval(holdI); };
   timeEl.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.step');
-    if (!b || e.button !== 0) return;
+    const u = e.target.closest('.unit');
+    if (!u || e.button !== 0 || s.status !== 'idle') return;
     e.preventDefault();
-    const once = () => adjust(b.dataset.k, +b.dataset.dir, false);
+    const r = u.getBoundingClientRect();
+    const dir = e.clientY < r.top + r.height / 2 ? 1 : -1;
+    const once = () => adjust(u.dataset.u, dir, false);
     once();
     stopHold();
     holdT = setTimeout(() => { holdI = setInterval(once, 70); }, 380);
