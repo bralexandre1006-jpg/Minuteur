@@ -237,7 +237,8 @@ svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: 
 .ring .primary svg { width: 24px; height: 24px; }
 .key.small { width: 40px; height: 40px; }
 .key.small svg { width: 16px; height: 16px; stroke-width: 2.2; }
-.keys [data-status="idle"] #btnReset, [data-status="idle"] .keys #btnReset { display: none; }
+.shell:not([data-status="paused"]) .keys #btnReset { display: none; }
+[data-view="widget"] [data-status="running"] .sub { display: none; }
 
 .danger, #btnPin.on { color: var(--red); }
 #btnSound .off, #btnSound.muted .on { display: none; }
