@@ -55,9 +55,12 @@ jobs:
           Start-Sleep -Seconds 3
 
           # Simulate a PC start: run exactly what Windows would run from the startup entry.
-          $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-          $entry = $run.PSObject.Properties | Where-Object { "$($_.Value)" -match 'minuteur' } | Select-Object -First 1
-          "Entrée de démarrage : $($entry.Name) = $($entry.Value)" | Tee-Object autostart.txt
+          # The plugin writes to HKLM when it runs as admin (as here), otherwise to HKCU.
+          $entry = 'HKCU:', 'HKLM:' | ForEach-Object {
+            (Get-ItemProperty "$_\Software\Microsoft\Windows\CurrentVersion\Run").PSObject.Properties |
+              Where-Object { "$($_.Value)" -match 'minuteur' }
+          } | Select-Object -First 1
+          "Entrée de démarrage : $($entry.PSPath) $($entry.Name) = $($entry.Value)" | Tee-Object autostart.txt
           if ($entry) {
             Start-Process cmd -ArgumentList '/c', "start `"`" $($entry.Value)"
             Start-Sleep -Seconds 20
