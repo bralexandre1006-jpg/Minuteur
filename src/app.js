@@ -374,7 +374,7 @@
       const o = e.target.closest('.opt');
       if (!o || o.disabled) return;
       const k = o.dataset.opt;
-      if (k === 'autostart') await setAutostart(!autostart);
+      if (k === 'autostart') { await setAutostart(!autostart); s.autostartOff = !autostart; save(); }
       else {
         s[k] = !s[k];
         if (k === 'widget' && s.widget && !autostart) await setAutostart(true);
@@ -401,6 +401,12 @@
   async function refreshAutostart() {
     if (!invoke) return;
     autostart = await invoke('plugin:autostart|is_enabled').catch(() => false);
+    render();
+  }
+  // Re-register at every launch while the widget is on, so the entry always points at the installed exe.
+  async function ensureAutostart() {
+    if (!invoke || !s.widget || s.autostartOff) return;
+    await setAutostart(true);
     render();
   }
   async function setAutostart(v) {
@@ -490,9 +496,18 @@
   if (s[SCALE_KEY] !== 1) applyScale(s[SCALE_KEY], false);
   clip();
   applyWidget();
-  refreshAutostart();
+  refreshAutostart().then(ensureAutostart);
   render();
   loop();
 
-  if (WIDGET) invoke?.('demo_mode').then(d => { if (d) { s.widget = true; applyWidget(); render(); } }).catch(() => {});
+  // At logon the desktop may appear after us: show the widget again a few times.
+  if (WIDGET) [2000, 6000, 15000].forEach(t => setTimeout(() => { if (s.widget) applyWidget(); }, t));
+
+  if (WIDGET) invoke?.('demo_mode').then(d => {
+    if (!d) return;
+    s.widget = true;
+    save();
+    applyWidget();
+    ensureAutostart();
+  }).catch(() => {});
 })();

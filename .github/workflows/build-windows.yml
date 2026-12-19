@@ -41,19 +41,37 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           (New-Object -ComObject Shell.Application).MinimizeAll()
           Start-Sleep -Seconds 2
+          function Shot($file) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($img)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $img.Save("$PWD/$file")
+          }
           $p = Start-Process src-tauri/target/release/minuteur.exe -ArgumentList '--demo' -PassThru
           Start-Sleep -Seconds 15
-          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          $g = [System.Drawing.Graphics]::FromImage($img)
-          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $img.Save("$PWD/capture.png")
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Shot capture.png
+          Stop-Process -Name minuteur -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+
+          # Simulate a PC start: run exactly what Windows would run from the startup entry.
+          $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          $entry = $run.PSObject.Properties | Where-Object { "$($_.Value)" -match 'minuteur' } | Select-Object -First 1
+          "Entrée de démarrage : $($entry.Name) = $($entry.Value)" | Tee-Object autostart.txt
+          if ($entry) {
+            Start-Process cmd -ArgumentList '/c', "start `"`" $($entry.Value)"
+            Start-Sleep -Seconds 20
+            Shot capture-demarrage.png
+            Stop-Process -Name minuteur -Force -ErrorAction SilentlyContinue
+          }
 
       - uses: actions/upload-artifact@v4
         with:
           name: capture
-          path: capture.png
+          path: |
+            capture.png
+            capture-demarrage.png
+            autostart.txt
 
       - name: Publier l'installeur dans une Release (une par version, jamais remplacée)
         shell: bash
